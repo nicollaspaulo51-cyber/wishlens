@@ -90,7 +90,9 @@ export function usarCabecalhos(fonte: typeof cabecalhos) {
 async function chamar<T>(caminho: string, init: RequestInit = {}, enviar: typeof fetch = fetch): Promise<T> {
   let resp: Response;
   try {
-    resp = await enviar(SERVIDOR + caminho, { ...init, headers: { ...(await cabecalhos()), ...(init.headers as object) } });
+    // o ngrok grátis responde uma página de aviso no lugar do juiz sem este cabeçalho
+    const headers = { 'ngrok-skip-browser-warning': '1', ...(await cabecalhos()), ...(init.headers as object) };
+    resp = await enviar(SERVIDOR + caminho, { ...init, headers });
   } catch (erro) {
     console.warn('falha ao chamar o juiz', caminho, erro);
     throw new ErroApi(0, 'Sem conexão com o servidor do juiz. Confira a internet e tente de novo.');
