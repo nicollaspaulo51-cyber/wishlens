@@ -17,6 +17,14 @@ if ($parte -eq 'juiz') {
         Start-Sleep 5
     }
 }
+if ($parte -eq 'qwen') {
+    # carrega o Qwen na placa logo no inicio: sem isso a 1a foto espera ~30 s (OLLAMA_KEEP_ALIVE=-1 o mantem la)
+    for ($i = 0; $i -lt 60; $i++) {
+        try { Invoke-RestMethod http://127.0.0.1:11434/api/generate -Method Post -TimeoutSec 300 -Body '{"model":"qwen2.5vl:7b"}' | Out-Null; break }
+        catch { Start-Sleep 5 }
+    }
+    exit
+}
 if ($parte -eq 'tunel') {
     while ($true) {
         & $ngrok http 7860 --url $dominio --log stdout *>> "$logs\ngrok.log"
@@ -28,6 +36,7 @@ if ($parte -eq 'tunel') {
 if (-not (Get-NetTCPConnection -LocalPort 7860 -State Listen -ErrorAction SilentlyContinue)) {
     Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", 'juiz'
 }
+Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", 'qwen'
 if (-not (Get-Process ngrok -ErrorAction SilentlyContinue)) {
     Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", 'tunel'
 }
